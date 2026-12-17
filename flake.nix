@@ -24,9 +24,18 @@
     devShells.${system}.default = pkgs.mkShellNoCC {
       buildInputs = [
         android.platform-tools
-        android.ndk-bin
+        android.ndk-bundle
         pkgs.jdk17
+        pkgs.autoconf
+        pkgs.texinfo
+        pkgs.ncurses
+        pkgs.gnutar
+        pkgs.gzip
       ];
+      ANDROID_JAR = "${android.platforms}/android-34/android.jar";
+      ANDROID_CC = "${android.ndk-bundle}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android22-clang";
+      SDK_BUILD_TOOLS = "${android.build-tools}/34.0.0";
+      ANDROID_NDK = android.ndk-bundle;
     };
   };
 }
