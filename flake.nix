@@ -15,7 +15,6 @@
       includeEmulator = false;
       includeSources = false;
       includeSystemImages = false;
-      licenseAccepted = true;
     };
   in {
     packages.${system} = {
