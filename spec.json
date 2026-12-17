@@ -1,0 +1,16 @@
+{
+ "schema_version": 7,
+ "goal": {
+  "text": "Yeah Mobile: a private Android distribution of Emacs with bundled POSIX tools, TLS and the Yeah agent preinstalled",
+  "scope": [
+   "build/",
+   "install/",
+   "waves/",
+   "PLAN.md"
+  ],
+  "by": "p.b.kosov@yandex.ru",
+  "at": 1797516227,
+  "reason": "the mobile distribution is governed separately from the public yeah repository: its waves and evidence live here, and nothing is published without the owner's decision"
+ },
+ "claims": []
+}
