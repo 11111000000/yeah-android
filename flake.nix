@@ -18,8 +18,10 @@
       licenseAccepted = true;
     };
   in {
-    packages.${system}.sdk = android.platform-tools;
-    packages.${system}.ndk = android.ndk-bin;
+    packages.${system} = {
+      sdk = android.platform-tools;
+      ndk = android.ndk-bin;
+    };
     devShells.${system}.default = pkgs.mkShellNoCC {
       buildInputs = [
         android.platform-tools
