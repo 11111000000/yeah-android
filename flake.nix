@@ -19,7 +19,7 @@
   in {
     packages.${system} = {
       sdk = android.platform-tools;
-      ndk = android.ndk-bin;
+      ndk = android.ndk-bundle;
     };
     devShells.${system}.default = pkgs.mkShellNoCC {
       buildInputs = [
