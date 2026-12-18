@@ -25,7 +25,7 @@
       buildInputs = [
         android.platform-tools
         android.ndk-bundle
-        pkgs.jdk17
+        pkgs.jdk17 pkgs.zip pkgs.unzip pkgs.imagemagick
         pkgs.autoconf
         pkgs.texinfo
         pkgs.ncurses
