@@ -60,4 +60,8 @@ nix-shell -p zip --run "zip -qr $OUT/yeah-mobile-$VER-arm64.apk . -x resources.a
 "$BT/zipalign" -f 4 "$OUT/yeah-mobile-$VER-arm64.apk" "$OUT/aligned.apk"
 nix-shell -p jdk17 --run "$BT/apksigner sign --ks $SRC/java/emacs.keystore --ks-pass pass:emacs1 --out $OUT/yeah-mobile-$VER-arm64.apk $OUT/aligned.apk" >/dev/null
 nix-shell -p jdk17 --run "$BT/apksigner verify $OUT/yeah-mobile-$VER-arm64.apk" >/dev/null
+
+echo "== 5. splash gate: каждая сборка несёт splash =="
+python3 "$HERE/scripts/check-splash.py" "$OUT/yeah-mobile-$VER-arm64.apk" "$VER"
+
 echo "OK: $OUT/yeah-mobile-$VER-arm64.apk"
