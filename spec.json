@@ -1,16 +1,75 @@
 {
- "schema_version": 7,
- "goal": {
-  "text": "Yeah Mobile: a private Android distribution of Emacs with bundled POSIX tools, TLS and the Yeah agent preinstalled",
-  "scope": [
-   "build/",
-   "install/",
-   "waves/",
-   "PLAN.md"
-  ],
-  "by": "p.b.kosov@yandex.ru",
-  "at": 1797516227,
-  "reason": "the mobile distribution is governed separately from the public yeah repository: its waves and evidence live here, and nothing is published without the owner's decision"
- },
- "claims": []
+  "schema_version": 7,
+  "goal": {
+    "text": "Yeah Mobile: a private Android distribution of Emacs with bundled POSIX tools, TLS and the Yeah agent preinstalled",
+    "scope": [
+      "build/", "install/", "waves/", "PLAN.md", "scripts/", "artifacts/",
+      "patches/"
+    ],
+    "by": "p.b.kosov@yandex.ru",
+    "at": 1797618373,
+    "reason": "the packaging moved to scripts/ and artifacts/: waves i141-i146 build and gate the apk, so the standing aim must cover the packaging surface"
+  },
+  "claims": [
+    {
+      "id": "splash-in-every-build",
+      "text": "every packaged yeah-mobile APK carries the splash screen: logo.png, yeah-splash.el and the stamped version in assets, and the bootstrap dex calls the splash screen",
+      "scope": [ "scripts/", "artifacts/", "patches/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "archived",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        { "kind": "verifier", "spec": "python3 scripts/check-splash.py" }
+      ],
+      "falsifier": "check-splash passes an APK that misses a splash asset, misses the version stamp or whose dex lacks the splash call",
+      "register": "fact",
+      "control": "python3 scripts/check-splash.py artifacts/yeah-mobile-v0.11-arm64.apk v0.11",
+      "waiver": null
+    },
+    {
+      "id": "splash-in-every-packaged-apk",
+      "text": "every packaged yeah-mobile APK carries the splash screen: logo.png, yeah-splash.el and the stamped version in assets, and the bootstrap dex calls the splash screen",
+      "scope": [ "scripts/", "artifacts/", "patches/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "archived",
+      "archived": true,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "python3 scripts/check-splash.py artifacts/yeah-mobile-v0.16-arm64.apk v0.16"
+        }
+      ],
+      "falsifier": "check-splash passes an APK that misses a splash asset, misses the version stamp or whose dex lacks the splash call",
+      "register": "fact",
+      "control": "python3 scripts/check-splash.py artifacts/yeah-mobile-v0.11-arm64.apk v0.11",
+      "waiver": null
+    },
+    {
+      "id": "splash-gate-bites",
+      "text": "the splash gate of every packaged yeah-mobile APK fails when the splash logo is removed from the apk, and passes the intact release",
+      "scope": [ "scripts/", "artifacts/" ],
+      "source": null,
+      "owner": "p.b.kosov@yandex.ru",
+      "risk": "medium",
+      "status": "active",
+      "archived": false,
+      "risks": [],
+      "requirements": [
+        {
+          "kind": "verifier",
+          "spec": "python3 scripts/check-splash.py artifacts/yeah-mobile-v0.16-arm64.apk v0.16"
+        }
+      ],
+      "falsifier": "the gate stays green on an apk whose logo.png asset has been dropped",
+      "register": "fact",
+      "control": "python3 scripts/break-splash-control.py artifacts/yeah-mobile-v0.16-arm64.apk",
+      "waiver": null
+    }
+  ]
 }
