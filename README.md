@@ -1,4 +1,4 @@
-# yeah-android
+# yeah-mobile
 
 Приватная Android-дистрибуция **Yeah Mobile**: Emacs + busybox + TLS +
 агент Yeah предустановлены в один APK. Управляется методом math-coding
