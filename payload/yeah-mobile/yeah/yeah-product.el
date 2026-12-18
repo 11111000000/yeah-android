@@ -48,12 +48,12 @@
                     (or (getenv "XDG_DATA_HOME")
                         (expand-file-name ".local/share/" (getenv "HOME"))))
   "Directory containing durable Yeah data."
-  :type 'directory
+  :type 'directory)
 
 
 (defcustom yeah-product-refresh-interval 0.5
   "Seconds between journal refreshes in interactive session buffers."
-  :type 'number
+  :type 'number)
 
 
 (defcustom yeah-product-stall-threshold 2.0
@@ -62,7 +62,7 @@ The measure is the gap between two fires of the refresh timer: it
 fires every half second, a gap four times that long means the thread
 was frozen, and the fire that follows the thaw writes the duration
 into the journal."
-  :type 'number
+  :type 'number)
 
 
 (defcustom yeah-product-compose-on-open t
@@ -70,7 +70,7 @@ into the journal."
 A session with no person message yet has nothing to read: the composer
 is the first thing the person needs, not something to guess at.  A
 resumed session opens the transcript instead."
-  :type 'boolean
+  :type 'boolean)
 
 
 (defconst yeah-product--safe-tools
