@@ -21,7 +21,7 @@
       sdk = android.platform-tools;
       ndk = android.ndk-bundle;
     };
-    devShells.${system}.default = pkgs.mkShellNoCC {
+    devShells.${system}.default = pkgs.mkShell {
       buildInputs = [
         android.platform-tools
         android.ndk-bundle
@@ -32,9 +32,9 @@
         pkgs.gnutar
         pkgs.gzip
       ];
-      ANDROID_JAR = "${android.platforms}/android-34/android.jar";
+      ANDROID_JAR = (builtins.head android.platforms) + "/android-34/android.jar";
       ANDROID_CC = "${android.ndk-bundle}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android22-clang";
-      SDK_BUILD_TOOLS = "${android.build-tools}/34.0.0";
+      SDK_BUILD_TOOLS = (builtins.head android.build-tools) + "/34.0.0";
       ANDROID_NDK = android.ndk-bundle;
     };
   };
