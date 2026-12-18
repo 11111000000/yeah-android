@@ -49,12 +49,12 @@
                         (expand-file-name ".local/share/" (getenv "HOME"))))
   "Directory containing durable Yeah data."
   :type 'directory
-  :group 'yeah-product)
+
 
 (defcustom yeah-product-refresh-interval 0.5
   "Seconds between journal refreshes in interactive session buffers."
   :type 'number
-  :group 'yeah-product)
+
 
 (defcustom yeah-product-stall-threshold 2.0
   "Seconds of silence that name a stall of the main thread.
@@ -63,7 +63,7 @@ fires every half second, a gap four times that long means the thread
 was frozen, and the fire that follows the thaw writes the duration
 into the journal."
   :type 'number
-  :group 'yeah-product)
+
 
 (defcustom yeah-product-compose-on-open t
   "Open the prompt composer when a fresh session opens.
@@ -71,7 +71,7 @@ A session with no person message yet has nothing to read: the composer
 is the first thing the person needs, not something to guess at.  A
 resumed session opens the transcript instead."
   :type 'boolean
-  :group 'yeah-product)
+
 
 (defconst yeah-product--safe-tools
   (append yeah-approval-safe-read-actions yeah-approval-journal-actions)
@@ -321,19 +321,31 @@ the journal of the session -- the number the next freeze report owes."
     (cancel-timer timer)
     (setq yeah-product--refresh-timer nil)))
 
+(defcustom yeah-product-profile-default nil
+  "The permission profile used without asking: `build', `plan' or
+`auto'.  Nil means ask every session start.  Yeah Mobile sets this to
+`build'."
+  :type 'string)
+
+
 (defun yeah-product--choose-profile ()
-  "Ask the person for the permission profile of the session.
+  "Return the permission profile of the session.
 The answer is `plan', `build' or `auto'; `build' is the default, and it
 is the behaviour of the harness without a profile: the person is asked
 for every tool that changes the world.  `auto' is for a session that
 runs with nobody at the keyboard: nothing is asked, because nobody
-would answer."
-  (completing-read
-   "Yeah profile: "
-   '(("Build — ask before changing the world" . "build")
-     ("Plan — read only" . "plan")
-     ("Auto — nobody answers, nothing is asked" . "auto"))
-   nil t "build"))
+would answer.  When `yeah-product-profile-default' names a profile, it
+is used without asking; otherwise the person is asked once, with RET
+accepting `build' regardless of case."
+  (if yeah-product-profile-default
+      yeah-product-profile-default
+    (let ((completion-ignore-case t))
+      (completing-read
+       "Yeah profile (RET = Build): "
+       '(("Build — ask before changing the world" . "build")
+         ("Plan — read only" . "plan")
+         ("Auto — nobody answers, nothing is asked" . "auto"))
+       nil t nil nil "build"))))
 
 (defun yeah-product--system-prompt (root)
   "Return the system prompt of a session in the project ROOT.
