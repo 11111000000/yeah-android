@@ -54,6 +54,8 @@ mkdir -p "$STAGE"
 cd "$STAGE"
 nix-shell -p unzip --run "unzip -qo $SRC/java/emacs-31.1-22-arm64-v8a.apk" >/dev/null
 cp -r "$PAYLOAD" assets/yeah-mobile
+printf '(defconst yeah-mobile-version "%s" "Yeah Mobile release version.")\n(provide (quote yeah-mobile-version))\n' \
+  "$VER" > assets/yeah-mobile/yeah/version.el
 nix-shell -p zip --run "zip -qr $OUT/yeah-mobile-$VER-arm64.apk . -x resources.arsc && zip -q0 $OUT/yeah-mobile-$VER-arm64.apk resources.arsc" >/dev/null
 "$BT/zipalign" -f 4 "$OUT/yeah-mobile-$VER-arm64.apk" "$OUT/aligned.apk"
 nix-shell -p jdk17 --run "$BT/apksigner sign --ks $SRC/java/emacs.keystore --ks-pass pass:emacs1 --out $OUT/yeah-mobile-$VER-arm64.apk $OUT/aligned.apk" >/dev/null
