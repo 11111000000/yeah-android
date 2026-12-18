@@ -158,7 +158,7 @@ index d5d3b01..4274952 100644
 +	    w.println ("      (insert-button \"[Открыть агента]\"");
 +	    w.println ("\t\t     'action (lambda (_) (yeah-attached))");
 +	    w.println ("\t\t     'face 'link)");
-+	    w.println ("      (insert \"\\n\"))");
++	    w.println ("      (insert \"\\n\")");
 +	    w.println ("      (switch-to-buffer-other-window \"*Yeah Mobile*\"))))");
 +	    w.println ("(yeah-splash-run)");
 +	    w.close ();
