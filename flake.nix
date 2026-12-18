@@ -21,7 +21,7 @@
       sdk = android.platform-tools;
       ndk = android.ndk-bundle;
     };
-    devShells.${system}.default = pkgs.mkShell {
+    devShells.${system}.default = pkgs.mkShellNoCC {
       buildInputs = [
         android.platform-tools
         android.ndk-bundle
