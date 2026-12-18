@@ -55,7 +55,7 @@ diff --git a/java/org/gnu/emacs/EmacsApplication.java b/java/org/gnu/emacs/Emacs
 index d5d3b01..4274952 100644
 --- a/java/org/gnu/emacs/EmacsApplication.java
 +++ b/java/org/gnu/emacs/EmacsApplication.java
-@@ -153,7 +153,166 @@ public final class EmacsApplication extends Application
+@@ -153,7 +153,208 @@ public final class EmacsApplication extends Application
      /* Locate a suitable dump file.  */
      findDumpFile (this);
  
@@ -162,6 +162,48 @@ index d5d3b01..4274952 100644
 +	    w.println ("(yeah-mobile--setup)");
 +	    w.close ();
 +	}
++	else
++	  /* Upgrades: an init.el written by an older Yeah Mobile lacks
++	     the touch layer; append the require instead of rewriting
++	     the person's file.  */
++	  {
++	    boolean found = false;
++	    java.io.BufferedReader r = null;
++	    try
++	      {
++		r = new java.io.BufferedReader
++		  (new java.io.FileReader (init));
++		String line;
++		while ((line = r.readLine ()) != null)
++		  if (line.contains ("yeah-touch"))
++		    found = true;
++	      }
++	    catch (java.io.IOException e2)
++	      {
++		android.util.Log.e ("YeahMobile", "upgrade init", e2);
++	      }
++	    finally
++	      {
++		if (r != null)
++		  try
++		    {
++		      r.close ();
++		    }
++		  catch (java.io.IOException e3) { }
++	      }
++	    if (!found)
++	      try
++		{
++		  java.io.FileWriter a
++		    = new java.io.FileWriter (init, true);
++		  a.write ("\n(require 'yeah-touch)\n");
++		  a.close ();
++		}
++	      catch (java.io.IOException e4)
++		{
++		  android.util.Log.e ("YeahMobile", "upgrade init", e4);
++		}
++	  }
 +      }
 +    catch (Exception e)
 +      {
