@@ -98,7 +98,7 @@ index d5d3b01..8a88c5d 100644
 +	  w.println ("(defvar yeah-mobile-home");
 +	  w.println ("  (expand-file-name \"yeah-mobile\"");
 +	  w.println ("\t\t     user-emacs-directory))");
-+	  w.println ("(dolist (pkg '(\"yeah\" \"gptel\" \"compat\" \"transient\"))");
++	  w.println ("(dolist (pkg '(\"yeah\" \"gptel\" \"compat\" \"transient\" \"nerd-icons\"))");
 +	  w.println ("  (add-to-list 'load-path");
 +	  w.println ("\t\t     (expand-file-name");
 +	  w.println ("\t\t       (concat \"lib/\" pkg) yeah-mobile-home)))");

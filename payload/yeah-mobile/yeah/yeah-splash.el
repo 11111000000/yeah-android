@@ -59,6 +59,77 @@ missing."
   (find-file (expand-file-name "settings.el" yeah-mobile-home))
   (goto-char (point-max)))
 
+(defun yeah-mobile--settings-replace-line (pattern new-line)
+  "Ensure NEW-LINE is in settings.el, replacing lines matching PATTERN.
+When the file is absent it is created with just NEW-LINE."
+  (let ((settings (expand-file-name "settings.el" yeah-mobile-home)))
+    (if (file-exists-p settings)
+        (let* ((content (with-temp-buffer
+                          (insert-file-contents settings)
+                          (buffer-string)))
+               (updated (if (string-match-p pattern content)
+                            (replace-regexp-in-string
+                             pattern new-line content t t)
+                          (concat content "\n" new-line "\n"))))
+          (with-temp-file settings (insert updated)))
+      (with-temp-file settings (insert new-line "\n")))))
+
+(defun yeah-mobile--key-form-open ()
+  "Open the key form: a plain input field instead of a lisp file."
+  (interactive)
+  (switch-to-buffer (get-buffer-create "*Yeah ключ*"))
+  (let ((inhibit-read-only t)
+        (key (and (boundp 'gptel-api-key)
+                  (stringp gptel-api-key)
+                  gptel-api-key)))
+    (erase-buffer)
+    (setq-local text-conversion-style t)
+    (setq-local touch-screen-display-keyboard t)
+    (insert (propertize "Ключ API z.ai\n\nВставьте ключ в строку ниже и нажмите кнопку:\n\n"
+                        'read-only t 'front-sticky t 'rear-sticky t))
+    (setq yeah-splash--key-start (point-marker))
+    (insert (or key ""))
+    (setq yeah-splash--key-end (point-marker))
+    (insert "\n\n")
+    (insert-button "  Сохранить и открыть агента  "
+		   'face yeah-splash--button-face
+		   'action (lambda (_) (yeah-splash--key-form-save)))
+    (insert "\n\n")
+    (insert-button "  Файл настроек…  "
+		   'face yeah-splash--button-face
+		   'action (lambda (_) (yeah-splash--settings)))
+    (setq buffer-read-only nil)))
+
+(defun yeah-splash--key-form-save ()
+  "Read the key field, write settings.el and open the agent."
+  (interactive)
+  (let ((key (string-trim
+              (buffer-substring-no-properties
+               yeah-splash--key-start yeah-splash--key-end)
+              "[ \t\n\r]+\"'`" "[ \t\n\r]+\"'`")))
+    (if (string-empty-p key)
+        (message "Ключ пустой")
+      (yeah-mobile--settings-replace-line
+       "^(setq gptel-api-key .*)$"
+       (format "(setq gptel-api-key %S)" key))
+      (yeah-splash--continue))))
+
+(defun yeah-mobile--theme-toggle ()
+  "Switch between the built-in Modus dark and light themes."
+  (interactive)
+  (if (member 'modus-vivendi custom-enabled-themes)
+      (progn
+	(mapc #'disable-theme custom-enabled-themes)
+	(load-theme 'modus-operandi t)
+	(yeah-mobile--settings-replace-line
+	 "^(load-theme " "(load-theme 'modus-operandi t)")
+	(message "Светлая тема (Modus Operandi)"))
+    (mapc #'disable-theme custom-enabled-themes)
+    (load-theme 'modus-vivendi t)
+    (yeah-mobile--settings-replace-line
+     "^(load-theme " "(load-theme 'modus-vivendi t)")
+    (message "Тёмная тема (Modus Vivendi)")))
+
 (defun yeah-splash--doctor ()
   "Open the diagnostics of the local Yeah runtime."
   (interactive)

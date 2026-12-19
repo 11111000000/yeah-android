@@ -69,6 +69,16 @@ XML
 grep -q dataExtractionRules "$SRC/java/AndroidManifest.xml.in" || \
   sed -i 's|android:allowBackup="true"|android:allowBackup="true"\n\t       android:fullBackupContent="@xml/backup_rules"\n\t       android:dataExtractionRules="@xml/data_extraction_rules"|' \
     "$SRC/java/AndroidManifest.xml.in"
+
+# Turn-finished notifications on Android 13+ need the runtime
+# permission declared; the person enables it once in App info.
+grep -q POST_NOTIFICATIONS "$SRC/java/AndroidManifest.xml.in" || \
+  sed -i 's|android:targetSdkVersion="36"/>|android:targetSdkVersion="36"/>\n  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>|' \
+    "$SRC/java/AndroidManifest.xml.in"
+
+# The Yeah Mobile tool bar icons join the stock image set.
+mkdir -p "$STAGE/etc/images/yeah"
+cp "$HERE"/branding/icons/yeah-*.png "$STAGE/etc/images/yeah/"
 grep -q custom-package "$SRC/java/Makefile.in" || \
   sed -i 's|$(AAPT) p -I "$(ANDROID_JAR)" -F $@|$(AAPT) p -I "$(ANDROID_JAR)" -F $@ --custom-package org.gnu.emacs|; s|-J $(dir $@) -M AndroidManifest.xml|--custom-package org.gnu.emacs -J $(dir $@) -M AndroidManifest.xml|' \
   "$SRC/java/Makefile.in"
