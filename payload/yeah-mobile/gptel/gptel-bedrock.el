@@ -206,7 +206,7 @@ INFO is a plist containing the request context."
               ("metadata"
                (gptel--bedrock-update-tokens (map-nested-elt event '(:payload :usage)) info))
               ("contentBlockDelta"
-               (when-let ((delta-text (map-nested-elt event '(:payload :delta :text))))
+               (when-let* ((delta-text (map-nested-elt event '(:payload :delta :text))))
                  (push delta-text strings)))
               ("messageStop"
                (push (gptel-bedrock--assemble-content-blocks (nreverse (car acc-cell))) prompts)
@@ -374,7 +374,7 @@ received."
                   (block-events (nreverse (gethash block-index blocks)))
                   (start (car block-events))
                   (deltas (cdr block-events)))
-             (when-let ((tool-use (map-nested-elt start '(:payload :start :toolUse))))
+             (when-let* ((tool-use (map-nested-elt start '(:payload :start :toolUse))))
                (let* ((id (plist-get tool-use :toolUseId))
                       (name (plist-get tool-use :name))
                       (input-str
@@ -386,7 +386,7 @@ received."
                  (push
                   (list :toolUse (list :input input :name name :toolUseId id))
                   contents)))
-             (when-let ((texts (delq nil (mapcar (lambda (d) (map-nested-elt d '(:payload :delta :text)))
+             (when-let* ((texts (delq nil (mapcar (lambda (d) (map-nested-elt d '(:payload :delta :text)))
                                                  deltas))))
                (push (list :text (apply #'concat texts)) contents))
              ;; Currently we discard any reasoning content but this would be the spot to handle it
@@ -602,7 +602,7 @@ Non-nil CLEAR-CACHE will refresh credentials."
                                                  (unless (eql profile :static) (list (format "--profile=%s" profile)))))
 		             (user-error "Failed to get AWS credentials from profile"))
 		         (json-parse-string (buffer-string)))))))
-	 (expiration (if-let (exp (gethash "Expiration" creds-json))
+	 (expiration (if-let* (exp (gethash "Expiration" creds-json))
 			     (date-to-time exp))))
     (cond
       ((time-less-p (current-time) expiration)

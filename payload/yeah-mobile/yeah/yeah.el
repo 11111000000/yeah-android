@@ -30,7 +30,12 @@ path: the model runs in this Emacs, and the bridge stays off."
     (yeah-product-open nil nil nil nil nil nil
                        (yeah-product--choose-profile)
                        (and latest
-                            (y-or-n-p (format "Resume the last session (%s)? " latest))
+                            ;; The phone resumes the latest session without
+                            ;; asking: answering a y-or-n-p through the touch
+                            ;; echo area is friction (the live run of
+                            ;; 2026-12-19).  The desktop keeps the question.
+                            (or (eq window-system 'android)
+                                (y-or-n-p (format "Resume the last session (%s)? " latest)))
                             latest))))
 
 ;;;###autoload
