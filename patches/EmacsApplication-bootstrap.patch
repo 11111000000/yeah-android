@@ -88,6 +88,9 @@ index d5d3b01..4274952 100644
 +	for (String pkg : pkgs)
 +	  copyAssetTree (am, "yeah-mobile/" + pkg,
 +			 new java.io.File (tm, "lib/" + pkg));
++	/* Fonts ride in the assets too: the port scans the fonts
++	   directory of the application files for TrueType faces.  */
++	copyAssetTree (am, "fonts", new java.io.File (home, "fonts"));
 +	java.io.File init = new java.io.File (home, ".emacs.d/init.el");
 +	{
 +	  java.io.PrintWriter w = new java.io.PrintWriter (init, "UTF-8");
@@ -160,6 +163,8 @@ index d5d3b01..4274952 100644
 +	    w.println ("\t\t     'face 'link)");
 +	    w.println ("      (insert \"\\n\")");
 +	    w.println ("      (switch-to-buffer-other-window \"*Yeah Mobile*\"))))");
++	    w.println ("(set-face-attribute 'default nil :font \"JetBrains Mono-14\")");
++	    w.println ("(set-face-attribute 'variable-pitch nil :family \"Inter\")");
 +	    w.println ("(yeah-splash-run)");
 +	    w.close ();
 +	}

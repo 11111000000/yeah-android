@@ -16,6 +16,11 @@ VER="${YEAH_MOBILE_VERSION:-v0.9}"
 
 mkdir -p "$BUILD" "$OUT"
 
+# Upstream android ports of the dependencies: TLS, text shaping,
+# images and xml (java/INSTALL, sections GNUTLS through LIBXML2).
+"$HERE/scripts/build-android-deps.sh" >/dev/null
+NDK_PATH=$(cat "$BUILD/deps/ndk-path.txt")
+
 [ -d "$SRC/.git" ] || git clone -q --depth 1 --branch emacs-31.1 \
   https://github.com/emacs-mirror/emacs.git "$SRC"
 
@@ -46,7 +51,10 @@ magick -background "#3D3D6B" "$LOGO" -resize 192x192 "$SRC/java/res/mipmap/emacs
 cd "$SRC"
 ./autogen.sh
 ./configure --with-android="$JAR" ANDROID_CC="$CC" \
-  SDK_BUILD_TOOLS="$BT" --with-gnutls=no --without-android-debug
+  SDK_BUILD_TOOLS="$BT" --without-android-debug \
+  "--with-ndk-path=$NDK_PATH" \
+  --with-gnutls --with-harfbuzz \
+  --with-png --with-jpeg --with-gif --with-xml2
 make
 
 STAGE="$BUILD/stage-$VER"
@@ -54,6 +62,8 @@ mkdir -p "$STAGE"
 cd "$STAGE"
 nix-shell -p unzip --run "unzip -qo $SRC/java/emacs-31.1-22-arm64-v8a.apk" >/dev/null
 cp -r "$PAYLOAD" assets/yeah-mobile
+mkdir -p assets/fonts
+cp "$HERE"/branding/fonts/*.ttf assets/fonts/
 printf '(defconst yeah-mobile-version "%s" "Yeah Mobile release version.")\n(provide (quote yeah-mobile-version))\n' \
   "$VER" > assets/yeah-mobile/yeah/version.el
 nix-shell -p zip --run "zip -qr $OUT/yeah-mobile-$VER-arm64.apk . -x resources.arsc && zip -q0 $OUT/yeah-mobile-$VER-arm64.apk resources.arsc" >/dev/null

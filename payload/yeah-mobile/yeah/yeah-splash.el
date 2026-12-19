@@ -63,7 +63,7 @@ missing."
 				:family "variable-pitch"))
 	    "\n\n")
     (insert "Приватная сборка Emacs для Android:\n")
-    (insert "агент Yeah, busybox и TLS — в одном приложении.\n\n")
+    (insert "агент Yeah и TLS — в одном приложении.\n\n")
     (insert (format "Сборка %s · Emacs %s\n\n"
 		    (if (boundp 'yeah-mobile-version)
 			yeah-mobile-version

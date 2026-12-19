@@ -29,6 +29,7 @@
         (builtins.head android.platforms)
         (builtins.head android.build-tools)
         pkgs.autoconf
+        pkgs.m4
         pkgs.texinfo
         pkgs.ncurses
         pkgs.gnutar
