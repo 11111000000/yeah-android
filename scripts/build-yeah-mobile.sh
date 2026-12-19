@@ -13,8 +13,23 @@ JAR="${YEAH_MOBILE_JAR:-$HOME/android-toolchain/android-36/android.jar}"
 CC="${YEAH_MOBILE_CC:-$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android22-clang}"
 LOGO="${YEAH_LOGO:-$HERE/branding/logo.svg}"
 VER="${YEAH_MOBILE_VERSION:-v0.9}"
+KEYSTORE="${YEAH_MOBILE_KEYSTORE:-$HERE/keystore/yeah-mobile.keystore}"
 
 mkdir -p "$BUILD" "$OUT"
+
+# The private signing key is deliberately outside git: builds signed
+# with it update each other on the phone, and the app data carries the
+# person's API key (java/README of the port encourages a shared key;
+# that trade is refused here).  Fail loudly instead of silently
+# regenerating a key that would orphan every installed build.
+if [ ! -f "$KEYSTORE" ]; then
+  echo "ERROR: the private signing key is missing: $KEYSTORE" >&2
+  echo "It is kept outside git on purpose.  Ask the operator for the" >&2
+  echo "keystore or generate a new one, accepting that builds signed" >&2
+  echo "with it cannot update over builds signed with another key." >&2
+  exit 1
+fi
+KEYPASS=$(cat "$KEYSTORE.pass")
 
 # Upstream android ports of the dependencies: TLS, text shaping,
 # images and xml (java/INSTALL, sections GNUTLS through LIBXML2).
@@ -29,6 +44,31 @@ grep -q yeahMobileBootstrap "$SRC/java/org/gnu/emacs/EmacsApplication.java" || \
 
 sed -i 's/package="org.gnu.emacs"/package="org.yeah.mobile"/; s/android:label="Emacs"/android:label="Yeah Mobile"/' \
   "$SRC/java/AndroidManifest.xml.in"
+
+# Android backup: only the person's settings ride in the cloud backup
+# and the device-to-device transfer; the payload, the fonts and the
+# sessions are too big or public (the payload rebuilds from the APK).
+mkdir -p "$SRC/java/res/xml"
+cat > "$SRC/java/res/xml/backup_rules.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+  <include domain="file" path=".emacs.d/yeah-mobile/settings.el"/>
+</full-backup-content>
+XML
+cat > "$SRC/java/res/xml/data_extraction_rules.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+  <cloud-backup>
+    <include domain="file" path=".emacs.d/yeah-mobile/settings.el"/>
+  </cloud-backup>
+  <device-transfer>
+    <include domain="file" path=".emacs.d/yeah-mobile/settings.el"/>
+  </device-transfer>
+</data-extraction-rules>
+XML
+grep -q dataExtractionRules "$SRC/java/AndroidManifest.xml.in" || \
+  sed -i 's|android:allowBackup="true"|android:allowBackup="true"\n\t       android:fullBackupContent="@xml/backup_rules"\n\t       android:dataExtractionRules="@xml/data_extraction_rules"|' \
+    "$SRC/java/AndroidManifest.xml.in"
 grep -q custom-package "$SRC/java/Makefile.in" || \
   sed -i 's|$(AAPT) p -I "$(ANDROID_JAR)" -F $@|$(AAPT) p -I "$(ANDROID_JAR)" -F $@ --custom-package org.gnu.emacs|; s|-J $(dir $@) -M AndroidManifest.xml|--custom-package org.gnu.emacs -J $(dir $@) -M AndroidManifest.xml|' \
   "$SRC/java/Makefile.in"
@@ -68,7 +108,7 @@ printf '(defconst yeah-mobile-version "%s" "Yeah Mobile release version.")\n(pro
   "$VER" > assets/yeah-mobile/yeah/version.el
 nix-shell -p zip --run "zip -qr $OUT/yeah-mobile-$VER-arm64.apk . -x resources.arsc && zip -q0 $OUT/yeah-mobile-$VER-arm64.apk resources.arsc" >/dev/null
 "$BT/zipalign" -f 4 "$OUT/yeah-mobile-$VER-arm64.apk" "$OUT/aligned.apk"
-nix-shell -p jdk17 --run "$BT/apksigner sign --ks $SRC/java/emacs.keystore --ks-pass pass:emacs1 --out $OUT/yeah-mobile-$VER-arm64.apk $OUT/aligned.apk" >/dev/null
+nix-shell -p jdk17 --run "$BT/apksigner sign --ks $KEYSTORE --ks-pass pass:$KEYPASS --out $OUT/yeah-mobile-$VER-arm64.apk $OUT/aligned.apk" >/dev/null
 nix-shell -p jdk17 --run "$BT/apksigner verify $OUT/yeah-mobile-$VER-arm64.apk" >/dev/null
 
 echo "== 5. splash gate: каждая сборка несёт splash =="
