@@ -19,6 +19,8 @@
 
 ;;; Code:
 
+(require 'cl-lib)
+
 (defvar yeah-splash--done nil)
 
 (defvar yeah-splash--button-face
@@ -64,6 +66,99 @@ missing."
       (yeah-doctor-ui-open)
     (message "Doctor недоступен в этой сборке")))
 
+(defun yeah-splash--backup-dir ()
+  "Return the person's granted backup directory, or nil.
+The directory is the one chosen through the system dialog
+\\[android-request-directory-access]; the port of Emacs mounts it
+under /content/storage."
+  (when (file-directory-p "/content/storage")
+    (cl-find-if
+     (lambda (f)
+       (and (file-directory-p f)
+            (not (string-match-p "/\\.\\.?\\'" f))))
+     (directory-files "/content/storage" t))))
+
+(defun yeah-splash--backup-request ()
+  "Ask the person for the backup directory."
+  (interactive)
+  (android-request-directory-access))
+
+(defun yeah-splash--backup-save ()
+  "Copy settings.el into the granted backup directory."
+  (interactive)
+  (let ((dir (yeah-splash--backup-dir))
+        (settings (expand-file-name "settings.el" yeah-mobile-home)))
+    (cond
+     ((null dir)
+      (message "Сначала выберите папку резервных копий"))
+     ((not (file-exists-p settings))
+      (message "settings.el ещё не создан"))
+     (t
+      (copy-file settings
+                 (expand-file-name "yeah-mobile-settings-backup.el" dir)
+                 t)
+      (message "Копия сохранена в выбранную папку")))))
+
+(defun yeah-splash--backup-restore ()
+  "Restore settings.el from the granted backup directory."
+  (interactive)
+  (let ((dir (yeah-splash--backup-dir))
+        (settings (expand-file-name "settings.el" yeah-mobile-home))
+        (backup (expand-file-name
+                 "yeah-mobile-settings-backup.el"
+                 (if (file-directory-p "/content/storage")
+                     (or (cl-find-if
+                          (lambda (f)
+                            (and (file-directory-p f)
+                                 (file-exists-p
+                                  (expand-file-name
+                                   "yeah-mobile-settings-backup.el" f))))
+                          (directory-files "/content/storage" t))
+                         "/content/storage/none")
+                   "/content/storage/none"))))
+    (cond
+     ((null dir)
+      (message "Сначала выберите папку резервных копий"))
+     ((not (file-exists-p backup))
+      (message "В папке нет yeah-mobile-settings-backup.el"))
+     (t
+      (copy-file backup settings t)
+      (when (condition-case nil
+                (progn (load settings nil t) t)
+              (error nil))
+        (when (stringp gptel-api-key)
+          (setq gptel-api-key (string-trim gptel-api-key)))
+        (when (and gptel-backend (fboundp 'gptel-backend-key))
+          (setf (gptel-backend-key gptel-backend) gptel-api-key))
+        (message "Настройки восстановлены и загружены"))))))
+
+(defun yeah-splash--backup-open ()
+  "Open the backup dashboard."
+  (interactive)
+  (switch-to-buffer (get-buffer-create "*Backup*"))
+  (let ((inhibit-read-only t))
+    (erase-buffer)
+    (insert "Резервная копия ключа и настроек\n\n")
+    (insert "settings.el переезжает вместе с приложением при\n")
+    (insert "обновлениях, но удаляется при uninstall. Папка\n")
+    (insert "резервных копий переживает всё.\n\n")
+    (insert-button "  1. Выбрать папку  "
+                   'face yeah-splash--button-face
+                   'action (lambda (_) (yeah-splash--backup-request)))
+    (insert "\n\n")
+    (insert-button "  2. Сохранить копию  "
+                   'face yeah-splash--button-face
+                   'action (lambda (_) (yeah-splash--backup-save)))
+    (insert "\n\n")
+    (insert-button "  3. Восстановить из папки  "
+                   'face yeah-splash--button-face
+                   'action (lambda (_) (yeah-splash--backup-restore)))
+    (insert "\n\n")
+    (insert "Выбранная папка появится в /content/storage.\n")
+    (insert "Папку стоит выбрать одну и ту же на всю жизнь\n")
+    (insert "устройства — например, Downloads/YeahMobile.\n"))
+  (setq buffer-read-only t))
+
 (defun yeah-splash-show ()
   "Display the Yeah Mobile dashboard in the selected window."
   (switch-to-buffer (get-buffer-create "*splash*"))
@@ -99,6 +194,10 @@ missing."
     (insert-button "  Диагностика  "
 		   'face yeah-splash--button-face
 		   'action (lambda (_) (yeah-splash--doctor)))
+    (insert "\n\n")
+    (insert-button "  Резервная копия  "
+		   'face yeah-splash--button-face
+		   'action (lambda (_) (yeah-splash--backup-open)))
     (insert "\n\n")
     (insert (propertize "Ключ хранится в settings.el и никуда не отправляется."
 			'face '(:height 0.9))))
