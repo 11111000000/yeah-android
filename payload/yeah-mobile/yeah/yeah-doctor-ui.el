@@ -181,21 +181,35 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
                (plist-get report :detail)
                (and (not (eq (plist-get report :status) :ok))
                     "Choose a writable data directory"))))
-      (add "Service Emacs"
-           (if (and (file-executable-p yeah-service-emacs)
-                    (fboundp 'make-network-process))
-               :ok :action)
-           (if (file-executable-p yeah-service-emacs)
-               (format "%s is executable" yeah-service-emacs)
-             "No executable service Emacs was found")
-           (unless (and (file-executable-p yeah-service-emacs)
-                        (fboundp 'make-network-process))
-             "Set yeah-service-emacs or install Emacs 30.2"))
-      (let ((report (yeah-doctor-ui--cgroup-report)))
-        (add "Cgroup memory"
-             (plist-get report :status)
-             (plist-get report :detail)
-             (plist-get report :action)))
+      (if (featurep 'android)
+          ;; The Android image carries one Emacs, and the placement of
+          ;; the phone is the attached one: there is no second Emacs to
+          ;; find, and naming its absence as an action confused the
+          ;; doctor of the live run of 2026-12-19.
+          (add "Service Emacs"
+               :na
+               "Attached placement: no service Emacs applies on Android")
+        (add "Service Emacs"
+             (if (and (file-executable-p yeah-service-emacs)
+                      (fboundp 'make-network-process))
+                 :ok :action)
+             (if (file-executable-p yeah-service-emacs)
+                 (format "%s is executable" yeah-service-emacs)
+               "No executable service Emacs was found")
+             (unless (and (file-executable-p yeah-service-emacs)
+                          (fboundp 'make-network-process))
+               "Set yeah-service-emacs or install Emacs 30.2")))
+      (if (featurep 'android)
+          ;; Android exposes no cgroup of the process: the memory of the
+          ;; app is the OS's business, and the check has no file to read.
+          (add "Cgroup memory"
+               :na
+               "Android manages the memory of the app; no cgroup is exposed")
+        (let ((report (yeah-doctor-ui--cgroup-report)))
+          (add "Cgroup memory"
+               (plist-get report :status)
+               (plist-get report :detail)
+               (plist-get report :action))))
       (add "Icons"
            :ok
            (if (or (featurep 'nerd-icons) (locate-library "nerd-icons"))
@@ -213,6 +227,7 @@ Each check has `:name', `:status', `:detail' and optional `:action'."
     (:action (cons "ACTION NEEDED" 'yeah-faces-warning))
     (:unavailable (cons "UNAVAILABLE" 'yeah-faces-metadata))
     (:warning (cons "WARNING" 'yeah-faces-warning))
+    (:na (cons "N/A" 'yeah-faces-metadata))
     (:error (cons "ERROR" 'yeah-faces-error))
     (_ (cons "UNKNOWN" 'yeah-faces-metadata))))
 

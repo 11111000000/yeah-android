@@ -21,6 +21,17 @@
 (defvar yeah-splash--timer nil)
 (defvar yeah-splash--done nil)
 
+(defun yeah-splash--ensure-directories ()
+  "Create Yeah's data directories so the doctor reports them ready.
+The session and input directories arise on demand; the artifacts one
+does not, and the doctor of the live run of 2026-12-19 named it as
+missing."
+  (dolist (dir (list (bound-and-true-p yeah-data-home)
+                     (bound-and-true-p yeah-input-directory)
+                     (bound-and-true-p yeah-result-artifact-directory)))
+    (when (stringp dir)
+      (make-directory dir t))))
+
 (defun yeah-splash--continue ()
   "Leave the splash screen and run the agent setup."
   (interactive)
@@ -43,7 +54,7 @@
     (condition-case nil
 	(progn
 	  (insert-image (create-image
-			 (expand-file-name "yeah/logo.png" yeah-mobile-home)
+			 (expand-file-name "lib/yeah/logo.png" yeah-mobile-home)
 			 'png nil :width 220))
 	  (insert "\n\n"))
       (error (insert "\n\n")))
@@ -72,6 +83,7 @@
 
 (defun yeah-splash-run ()
   "Show the splash screen, then hand over to the agent setup."
+  (yeah-splash--ensure-directories)
   (if (display-graphic-p)
       (progn
 	(yeah-splash-show)

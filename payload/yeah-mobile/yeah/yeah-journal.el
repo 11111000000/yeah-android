@@ -173,7 +173,11 @@ copies keeps its own shape."
 
 (defun yeah-journal--turn-rule ()
   "Return the dim rule that separates one turn from the next."
-  (propertize (make-string 64 ?─) 'face 'yeah-faces-metadata))
+  "The rule stays ASCII on Android: the system font lacks the
+box-drawing glyph, and a line of tofu is not a rule (the live run of
+2026-12-19)."
+  (propertize (make-string 64 (if (featurep 'android) ?- ?─))
+              'face 'yeah-faces-metadata))
 
 (defun yeah-journal--render-tool (tool &optional level)
   "Return the rendered text of TOOL as an outline heading at LEVEL.
